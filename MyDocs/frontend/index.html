@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyDocs - File Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4 header-mobile">
+                <div class="flex items-center">
+                    <i class="fas fa-folder-open text-blue-600 text-2xl mr-3"></i>
+                    <h1 class="text-2xl font-bold text-gray-900 header-title">MyDocs</h1>
+                </div>
+                <div class="flex items-center space-x-4 header-actions">
+                    <button id="storage-dashboard" class="text-sm text-gray-500 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-chart-pie mr-1"></i>Storage
+                    </button>
+                    <div class="text-sm text-gray-500">
+                        Simple File Management
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Upload Section -->
+        <div class="bg-white rounded-lg shadow-sm border p-6 mb-8 upload-section">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-cloud-upload-alt text-blue-600 mr-2"></i>
+                Upload Files
+            </h2>
+            
+            <!-- File Upload Area -->
+            <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 transition-colors cursor-pointer">
+                <div class="space-y-4">
+                    <div class="text-4xl text-gray-400">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div>
+                        <p class="text-lg font-medium text-gray-900">Drop files here or click to browse</p>
+                        <p class="text-sm text-gray-500">Support for all file types • Max 100MB per file</p>
+                    </div>
+                    <input type="file" id="file-input" class="hidden" multiple>
+                    <button type="button" id="browse-btn" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-folder-open mr-2"></i>
+                        Browse Files
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Progress -->
+            <div id="upload-progress" class="mt-6 hidden">
+                <div class="bg-gray-200 rounded-full h-2 mb-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600">
+                    <span id="upload-status">Uploading...</span>
+                    <span id="upload-percentage">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="bg-white rounded-lg shadow-sm border mb-6">
+            <div class="p-6 search-filter-section">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <!-- Search Bar -->
+                    <div class="flex-1">
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="search-input" placeholder="Search files by name..." 
+                                   class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <!-- Category Filters -->
+                    <div class="flex flex-wrap gap-2 filter-buttons">
+                        <button class="filter-btn active" data-filter="all">
+                            <i class="fas fa-folder-open mr-1"></i>All
+                        </button>
+                        <button class="filter-btn" data-filter="image">
+                            <i class="fas fa-image mr-1"></i>Images
+                        </button>
+                        <button class="filter-btn" data-filter="video">
+                            <i class="fas fa-video mr-1"></i>Videos
+                        </button>
+                        <button class="filter-btn" data-filter="audio">
+                            <i class="fas fa-music mr-1"></i>Audio
+                        </button>
+                        <button class="filter-btn" data-filter="pdf">
+                            <i class="fas fa-file-pdf mr-1"></i>PDFs
+                        </button>
+                        <button class="filter-btn" data-filter="document">
+                            <i class="fas fa-file-alt mr-1"></i>Docs
+                        </button>
+                        <button class="filter-btn" data-filter="other">
+                            <i class="fas fa-file mr-1"></i>Other
+                        </button>
+                    </div>
+                    
+                    <!-- Sort Options -->
+                    <div class="flex items-center space-x-2">
+                        <select id="sort-select" class="border rounded-lg px-3 py-2 text-sm">
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="name-asc">Name A-Z</option>
+                            <option value="name-desc">Name Z-A</option>
+                            <option value="size-desc">Largest First</option>
+                            <option value="size-asc">Smallest First</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Files Section -->
+        <div class="bg-white rounded-lg shadow-sm border">
+            <div class="p-6 border-b files-section">
+                <div class="flex justify-between items-center files-header">
+                    <div class="flex items-center space-x-4">
+                        <h2 class="text-lg font-semibold text-gray-900 files-title">
+                            <i class="fas fa-files text-blue-600 mr-2"></i>
+                            My Files
+                            <span id="file-count" class="text-sm font-normal text-gray-500">(0)</span>
+                        </h2>
+                        
+                        <!-- Bulk Actions -->
+                        <div id="bulk-actions" class="hidden flex items-center space-x-2 text-sm bulk-actions">
+                            <span id="selected-count" class="text-gray-600">0 selected</span>
+                            <button id="bulk-download" class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700">
+                                <i class="fas fa-download mr-1"></i>Download
+                            </button>
+                            <button id="bulk-delete" class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700">
+                                <i class="fas fa-trash mr-1"></i>Delete
+                            </button>
+                            <button id="clear-selection" class="px-3 py-1 text-gray-600 hover:text-gray-800">
+                                <i class="fas fa-times mr-1"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4 files-controls">
+                        <!-- Select All -->
+                        <button id="select-all" class="text-gray-600 hover:text-blue-600 transition-colors" title="Select All">
+                            <i class="fas fa-check-square"></i>
+                        </button>
+                        
+                        <!-- View Toggle -->
+                        <div class="flex bg-gray-100 rounded-lg p-1 view-toggle">
+                            <button id="grid-view" class="px-3 py-1 rounded text-sm bg-white shadow-sm">
+                                <i class="fas fa-th-large"></i>
+                            </button>
+                            <button id="list-view" class="px-3 py-1 rounded text-sm text-gray-600">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Dark Mode Toggle -->
+                        <button id="dark-mode-toggle" class="text-gray-600 hover:text-blue-600 transition-colors" title="Toggle Dark Mode">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        
+                        <!-- Refresh -->
+                        <button id="refresh-btn" class="text-gray-600 hover:text-blue-600 transition-colors" title="Refresh">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Grid/List -->
+            <div id="files-container" class="p-6">
+                <div id="files-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                    <!-- Files will be loaded here -->
+                </div>
+                
+                <!-- Empty State -->
+                <div id="empty-state" class="text-center py-12">
+                    <div class="text-gray-400 text-6xl mb-4">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">No files uploaded yet</h3>
+                    <p class="text-gray-500 mb-4">Start by uploading your first file</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- File Preview Modal -->
+    <div id="preview-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-4xl max-h-[90vh] w-full flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-4 border-b modal-header">
+                <div class="flex items-center space-x-3">
+                    <i id="preview-icon" class="fas fa-file text-blue-600"></i>
+                    <div>
+                        <h3 id="preview-title" class="font-semibold text-gray-900">File Preview</h3>
+                        <p id="preview-info" class="text-sm text-gray-500"></p>
+                    </div>
+                </div>
+                <button id="close-preview" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Content -->
+            <div id="preview-content" class="flex-1 overflow-auto p-4 modal-content">
+                <!-- Preview content will be loaded here -->
+            </div>
+            
+            <!-- Modal Actions -->
+            <div class="p-4 border-t bg-gray-50 flex justify-end space-x-3">
+                <button id="download-preview" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    <i class="fas fa-download mr-2"></i>Download
+                </button>
+                <button id="share-preview" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                    <i class="fas fa-share mr-2"></i>Share
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="share-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-share text-green-600 mr-2"></i>Share File
+            </h3>
+            
+            <!-- Advanced Sharing Options -->
+            <div class="space-y-4 mb-4">
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="password-protect" class="mr-2">
+                        <span class="text-sm">Password protect this link</span>
+                    </label>
+                    <input type="password" id="share-password" class="w-full mt-2 p-2 border rounded hidden" placeholder="Enter password">
+                </div>
+                
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="set-expiration" class="mr-2">
+                        <span class="text-sm">Set expiration date</span>
+                    </label>
+                    <input type="datetime-local" id="expiration-date" class="w-full mt-2 p-2 border rounded hidden">
+                </div>
+            </div>
+            
+            <p class="text-sm text-gray-600 mb-4">Share link:</p>
+            <div class="flex space-x-2 mb-4">
+                <input id="share-link" type="text" class="flex-1 p-3 border rounded-lg bg-gray-50" readonly>
+                <button id="copy-link" class="px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button id="close-share" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                <button id="create-share" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">Create Link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Modal -->
+    <div id="rename-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-edit text-blue-600 mr-2"></i>Rename File
+            </h3>
+            <input type="text" id="rename-input" class="w-full p-3 border rounded-lg mb-4" placeholder="Enter new filename">
+            <div class="flex justify-end space-x-3">
+                <button id="cancel-rename" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                <button id="confirm-rename" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Storage Dashboard Modal -->
+    <div id="storage-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-2xl w-full p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-chart-pie text-blue-600 mr-2"></i>Storage Dashboard
+            </h3>
+            <div id="storage-content">
+                <!-- Storage statistics will be loaded here -->
+            </div>
+            <div class="flex justify-end mt-4">
+                <button id="close-storage" class="px-4 py-2 text-gray-600 hover:text-gray-800">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-white bg-opacity-75 hidden z-40 flex items-center justify-center">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p class="text-gray-600">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2">
+        <!-- Toasts will appear here -->
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

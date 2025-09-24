@@ -1,0 +1,29 @@
+{
+  "name": "mydocs-app",
+  "version": "1.0.0",
+  "description": "Simple file management web application",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js"
+  },
+  "dependencies": {
+    "archiver": "^5.3.2",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "file",
+    "upload",
+    "management",
+    "web",
+    "app"
+  ],
+  "author": "MyDocs",
+  "license": "MIT"
+}

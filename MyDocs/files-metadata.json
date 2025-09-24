@@ -1,0 +1,101 @@
+[
+  {
+    "id": "a4bb536e-487b-4acf-a176-21a1c689989d",
+    "filename": "+2 identity card.jpg",
+    "storedFilename": "ec43e9e7-2769-4bcf-b464-1409526fcbc0.jpg",
+    "size": 597470,
+    "mimetype": "image/jpeg",
+    "category": "image",
+    "uploadDate": "2025-09-24T18:40:46.557Z",
+    "shareId": "994ddc92-6ac1-448a-a4f1-6d7ef0b58999",
+    "path": "uploads\\ec43e9e7-2769-4bcf-b464-1409526fcbc0.jpg"
+  },
+  {
+    "id": "773dbcc2-f0f9-4ce6-a96d-7ec2002dd217",
+    "filename": "+2 liberary card.jpg",
+    "storedFilename": "08d5c602-91e1-4c68-9fc6-ff9ee92a5d9b.jpg",
+    "size": 620247,
+    "mimetype": "image/jpeg",
+    "category": "image",
+    "uploadDate": "2025-09-24T18:40:46.582Z",
+    "shareId": "9a4b5101-ce1f-4a2b-8a15-3973babfa958",
+    "path": "uploads\\08d5c602-91e1-4c68-9fc6-ff9ee92a5d9b.jpg"
+  },
+  {
+    "id": "5112ab36-af78-4e11-a2e7-89e33fdfb2ca",
+    "filename": "matric_certificate.pdf",
+    "storedFilename": "dd9ba35f-7436-4896-8c8d-46d802d79d02.pdf",
+    "size": 202158,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T18:40:46.610Z",
+    "shareId": "c711323b-896f-4648-948c-d4567fa3ebbe",
+    "path": "uploads\\dd9ba35f-7436-4896-8c8d-46d802d79d02.pdf"
+  },
+  {
+    "id": "1a8a4999-06d7-4024-a92a-a7ed3cd42c9b",
+    "filename": "plus 2 certificate.pdf",
+    "storedFilename": "3e169ce3-73b6-4bec-8015-ed18159b51e8.pdf",
+    "size": 187019,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T18:40:46.626Z",
+    "shareId": "2c03d8b2-b689-4bee-ba94-3202dc555d8c",
+    "path": "uploads\\3e169ce3-73b6-4bec-8015-ed18159b51e8.pdf"
+  },
+  {
+    "id": "9a6c8d17-6744-43b5-95ad-9ab5a6874b2a",
+    "filename": "Sarbeswar Aadhaar.pdf",
+    "storedFilename": "637e0a0f-f5e2-45fb-bf77-a94f863386af.pdf",
+    "size": 1385497,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T18:40:46.670Z",
+    "shareId": "a4c3aedd-bf1b-4027-91b9-f924b88d638d",
+    "path": "uploads\\637e0a0f-f5e2-45fb-bf77-a94f863386af.pdf"
+  },
+  {
+    "id": "da5d733b-d478-4dd5-a42a-2de1e2ae34eb",
+    "filename": "Sarbeswar Ojee Admit Card.pdf",
+    "storedFilename": "4518d421-3028-443b-9e23-b6e6d933f8e3.pdf",
+    "size": 502282,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T18:40:46.694Z",
+    "shareId": "699d93ee-543a-452c-b4af-ba95d94c4c1e",
+    "path": "uploads\\4518d421-3028-443b-9e23-b6e6d933f8e3.pdf"
+  },
+  {
+    "id": "ba782a43-9d92-48b8-98a1-bd23fcb7e795",
+    "filename": "Sarbeswar Pan card.jpeg",
+    "storedFilename": "9faaab01-0efb-46a5-96c2-4a5d282ffa22.jpeg",
+    "size": 85615,
+    "mimetype": "image/jpeg",
+    "category": "image",
+    "uploadDate": "2025-09-24T18:40:46.707Z",
+    "shareId": "893792e5-2506-4858-bd31-393f4dca0ac3",
+    "path": "uploads\\9faaab01-0efb-46a5-96c2-4a5d282ffa22.jpeg"
+  },
+  {
+    "id": "dde65a6b-76b2-4394-b484-bf2945dee484",
+    "filename": "Sarbrswar Voter card.pdf",
+    "storedFilename": "bb37ad7b-3657-4062-af16-26b1d0395292.pdf",
+    "size": 623699,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T18:40:46.781Z",
+    "shareId": "c222c05b-ed4f-4df5-a72e-e5ad9c122ed4",
+    "path": "uploads\\bb37ad7b-3657-4062-af16-26b1d0395292.pdf"
+  },
+  {
+    "id": "6f5e65d6-2af2-4eb1-a162-68830610899b",
+    "filename": "Sarbeswar-Panda-33.docx",
+    "storedFilename": "bf14e879-cb8e-4354-83f7-133b2f1a6d97.docx",
+    "size": 131844,
+    "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "category": "document",
+    "uploadDate": "2025-09-24T20:08:34.899Z",
+    "shareId": "7c716ec8-724b-4692-847b-28d5c1d6d7b9",
+    "path": "uploads\\bf14e879-cb8e-4354-83f7-133b2f1a6d97.docx"
+  }
+]
