@@ -97,5 +97,129 @@
     "uploadDate": "2025-09-24T20:08:34.899Z",
     "shareId": "7c716ec8-724b-4692-847b-28d5c1d6d7b9",
     "path": "uploads\\bf14e879-cb8e-4354-83f7-133b2f1a6d97.docx"
+  },
+  {
+    "id": "cd850fc2-a92b-4185-b704-55558d4a9234",
+    "filename": "Sandhya kahna love.mp4",
+    "storedFilename": "c961a2f5-b771-41f4-93b6-d81ca575177e.mp4",
+    "size": 1232630,
+    "mimetype": "video/mp4",
+    "category": "video",
+    "uploadDate": "2025-09-24T20:29:17.871Z",
+    "shareId": "000f026e-cae6-4bb7-b5de-52193e76161b",
+    "path": "uploads\\c961a2f5-b771-41f4-93b6-d81ca575177e.mp4"
+  },
+  {
+    "id": "c08d7d25-e50e-439c-97d3-5580c492a0f0",
+    "filename": "Juaade Jaauchu Jaa Gadibaalaa  Superhit Tarini Bhajan  Aradhya PandaTanisha Panda  MBNH 2.mp3",
+    "storedFilename": "9605f5b9-ce80-4f6b-936d-895372a08955.mp3",
+    "size": 5681039,
+    "mimetype": "audio/mpeg",
+    "category": "audio",
+    "uploadDate": "2025-09-24T20:31:52.351Z",
+    "shareId": "54fc5b3d-7b29-4ccd-acb5-30917821eca1",
+    "path": "uploads\\9605f5b9-ce80-4f6b-936d-895372a08955.mp3"
+  },
+  {
+    "id": "c7278a4b-3fdf-443c-8359-278de0f4e3b8",
+    "filename": "New Doc 12-05-2023 19.38_2.jpg",
+    "storedFilename": "7071a84d-8a7b-4151-91c2-686eb12fdb68.jpg",
+    "size": 73692,
+    "mimetype": "image/jpeg",
+    "category": "image",
+    "uploadDate": "2025-09-24T21:25:01.004Z",
+    "shareId": "ea32e93d-26ec-452f-bf24-75abc8f04f4c",
+    "path": "uploads\\7071a84d-8a7b-4151-91c2-686eb12fdb68.jpg",
+    "advancedShares": [
+      {
+        "shareId": "6333814a-ed8f-4040-8923-921b653541de",
+        "password": "8260",
+        "expiration": null,
+        "createdAt": "2025-09-24T21:25:36.401Z",
+        "downloads": 0
+      },
+      {
+        "shareId": "2f9aabe2-48af-4278-bbdf-e65eee75d863",
+        "password": null,
+        "expiration": null,
+        "createdAt": "2025-09-24T21:59:19.335Z",
+        "downloads": 0
+      }
+    ]
+  },
+  {
+    "id": "58d732ae-7791-4677-b9da-ac6e01ef2b84",
+    "filename": "IMG20250921084449~2.jpg",
+    "storedFilename": "f91529f1-722f-42e9-a80c-fa18742b0df0.jpg",
+    "size": 1762597,
+    "mimetype": "image/jpeg",
+    "category": "image",
+    "uploadDate": "2025-09-24T21:27:13.938Z",
+    "shareId": "4214e44d-2d49-4c2a-b942-88962cea602b",
+    "path": "uploads\\f91529f1-722f-42e9-a80c-fa18742b0df0.jpg"
+  },
+  {
+    "id": "3bdf7102-fb6b-42db-a691-42b1974d2db8",
+    "filename": "matric_certificate.pdf",
+    "storedFilename": "a442bbe8-d5ab-42b7-aae4-76e96021bcdc.pdf",
+    "size": 202158,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T21:33:46.228Z",
+    "shareId": "f60e17e9-47ba-4de1-9347-cc5d2aa7b940",
+    "path": "uploads\\a442bbe8-d5ab-42b7-aae4-76e96021bcdc.pdf"
+  },
+  {
+    "id": "dbcb3887-f0cd-411f-95c1-2d966e90f215",
+    "filename": "Aadhaar PARIKHITA PANDA.pdf",
+    "storedFilename": "210b21e3-e121-4669-a413-ef082034c1ae.pdf",
+    "size": 1355267,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T22:05:31.481Z",
+    "shareId": "8160970a-3d13-46d9-8e8c-54fd8b051873",
+    "path": "uploads\\210b21e3-e121-4669-a413-ef082034c1ae.pdf"
+  },
+  {
+    "id": "311ef098-5768-4ee5-9866-96f6b4ee1bc3",
+    "filename": "Parikhita panda state bank passbook.pdf",
+    "storedFilename": "351f1300-0203-4c8a-99ff-9d73e7cad721.pdf",
+    "size": 804236,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T22:05:31.503Z",
+    "shareId": "1019a894-ddbd-428a-9d1f-1c2d12995955",
+    "path": "uploads\\351f1300-0203-4c8a-99ff-9d73e7cad721.pdf"
+  },
+  {
+    "id": "5466369f-23c8-4d62-a725-cc72854b20f8",
+    "filename": "Parikhita panda state bank passbook.pdf",
+    "storedFilename": "a3d09ad3-8487-4a96-bf69-568b7f33330b.pdf",
+    "size": 804236,
+    "mimetype": "application/pdf",
+    "category": "pdf",
+    "uploadDate": "2025-09-24T22:06:39.662Z",
+    "shareId": "b598c9f3-6cc8-40c5-ac29-53bc04f666ed",
+    "path": "uploads\\a3d09ad3-8487-4a96-bf69-568b7f33330b.pdf"
+  },
+  {
+    "id": "546457c8-765c-4ea7-b352-f36fb97e394b",
+    "filename": "Juaade Jaauchu Jaa Gadibaalaa  Superhit Tarini Bhajan  Aradhya PandaTanisha Panda  MBNH 2.mp3",
+    "storedFilename": "971b0474-8c4d-4961-9464-692aef05923c.mp3",
+    "size": 5681039,
+    "mimetype": "audio/mpeg",
+    "category": "audio",
+    "uploadDate": "2025-09-24T22:08:42.358Z",
+    "shareId": "b2421ef9-ec53-48b4-8712-99caae1f112f",
+    "path": "uploads\\971b0474-8c4d-4961-9464-692aef05923c.mp3"
+  },
+  {
+    "id": "0ccd1bc1-8b26-4bc0-83c6-115e6fa2b18b",
+    "filename": "s",
+    "type": "folder",
+    "folderPath": "",
+    "uploadDate": "2025-09-24T22:34:14.085Z",
+    "shareId": "6e9e8a6d-557f-4d81-9bec-b20cc2f5d42b",
+    "size": 0
   }
 ]

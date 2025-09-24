@@ -38,6 +38,16 @@ class MyDocsApp {
         browseBtn.addEventListener('click', () => fileInput.click());
         fileInput.addEventListener('change', this.handleFileSelect.bind(this));
 
+        // Folder upload events
+        const folderInput = document.getElementById('folder-input');
+        const uploadFolderBtn = document.getElementById('browse-folder-btn');
+        uploadFolderBtn.addEventListener('click', () => folderInput.click());
+        folderInput.addEventListener('change', this.handleFolderSelect.bind(this));
+
+        // Create folder events
+        const createFolderBtn = document.getElementById('create-folder-btn');
+        createFolderBtn.addEventListener('click', this.showCreateFolderModal.bind(this));
+
         // View toggle
         document.getElementById('grid-view').addEventListener('click', () => this.setView('grid'));
         document.getElementById('list-view').addEventListener('click', () => this.setView('list'));
@@ -88,6 +98,10 @@ class MyDocsApp {
         document.getElementById('cancel-rename').addEventListener('click', this.closeRenameModal.bind(this));
         document.getElementById('confirm-rename').addEventListener('click', this.confirmRename.bind(this));
         
+        // Create folder modal
+        document.getElementById('cancel-create-folder').addEventListener('click', this.closeCreateFolderModal.bind(this));
+        document.getElementById('confirm-create-folder').addEventListener('click', this.confirmCreateFolder.bind(this));
+        
         // Advanced sharing
         document.getElementById('password-protect').addEventListener('change', this.togglePasswordField.bind(this));
         document.getElementById('set-expiration').addEventListener('change', this.toggleExpirationField.bind(this));
@@ -100,6 +114,7 @@ class MyDocsApp {
                 this.closeShareModal();
                 this.closeRenameModal();
                 this.closeStorageModal();
+                this.closeCreateFolderModal();
             }
         });
     }
@@ -183,6 +198,112 @@ class MyDocsApp {
         
         // Reload files
         await this.loadFiles();
+    }
+
+    handleFolderSelect(e) {
+        const files = Array.from(e.target.files);
+        if (files.length === 0) return;
+        
+        this.uploadFolder(files);
+        e.target.value = ''; // Reset input
+    }
+
+    async uploadFolder(files) {
+        if (files.length === 0) return;
+
+        const progressContainer = document.getElementById('upload-progress');
+        const progressBar = document.getElementById('progress-bar');
+        const uploadStatus = document.getElementById('upload-status');
+        const uploadPercentage = document.getElementById('upload-percentage');
+
+        progressContainer.classList.remove('hidden');
+        uploadStatus.textContent = `Uploading folder with ${files.length} files...`;
+
+        try {
+            const formData = new FormData();
+            
+            // Add all files with their relative paths
+            files.forEach(file => {
+                formData.append('files', file);
+            });
+
+            const response = await fetch('/api/upload-folder', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`Upload failed: ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            
+            if (result.success) {
+                progressBar.style.width = '100%';
+                uploadPercentage.textContent = '100%';
+                this.showToast('success', `Folder uploaded successfully (${files.length} files)`);
+            } else {
+                throw new Error(result.error || 'Folder upload failed');
+            }
+            
+        } catch (error) {
+            console.error('Folder upload error:', error);
+            this.showToast('error', `Failed to upload folder: ${error.message}`);
+        } finally {
+            progressContainer.classList.add('hidden');
+            progressBar.style.width = '0%';
+            uploadPercentage.textContent = '0%';
+            
+            // Reload files
+            await this.loadFiles();
+        }
+    }
+
+    showCreateFolderModal() {
+        document.getElementById('create-folder-modal').classList.remove('hidden');
+        document.getElementById('folder-name-input').value = '';
+        document.getElementById('folder-name-input').focus();
+    }
+
+    closeCreateFolderModal() {
+        document.getElementById('create-folder-modal').classList.add('hidden');
+    }
+
+    async confirmCreateFolder() {
+        const folderName = document.getElementById('folder-name-input').value.trim();
+        
+        if (!folderName) {
+            this.showToast('error', 'Please enter a folder name');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/create-folder', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ folderName })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Create folder failed: ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            
+            if (result.success) {
+                this.showToast('success', `Folder "${folderName}" created successfully`);
+                this.closeCreateFolderModal();
+                await this.loadFiles();
+            } else {
+                throw new Error(result.error || 'Failed to create folder');
+            }
+            
+        } catch (error) {
+            console.error('Create folder error:', error);
+            this.showToast('error', `Failed to create folder: ${error.message}`);
+        }
     }
 
     async loadFiles() {
@@ -316,9 +437,10 @@ class MyDocsApp {
     }
 
     createFileCard(file, isListView) {
-        const formattedSize = this.formatFileSize(file.size);
-        const formattedDate = this.formatDate(file.uploadDate);
-        const icon = this.getFileIcon(file.category);
+        const isFolder = file.type === 'folder';
+        const formattedSize = isFolder ? '-' : this.formatFileSize(file.size);
+        const formattedDate = this.formatDate(file.uploadDate || file.createdDate);
+        const icon = isFolder ? 'fas fa-folder' : this.getFileIcon(file.category);
         const isSelected = this.selectedFiles.has(file.id);
         const isFavorite = this.favorites.has(file.id);
         const selectedClass = isSelected ? 'selected' : '';
@@ -328,7 +450,7 @@ class MyDocsApp {
                 <div class="file-card list-view bg-white border rounded-lg p-3 hover:shadow-md transition-all cursor-pointer ${selectedClass}" data-file-id="${file.id}">
                     <div class="flex items-center space-x-4">
                         <input type="checkbox" class="file-checkbox" ${isSelected ? 'checked' : ''}>
-                        <div class="file-icon ${file.category} text-2xl">
+                        <div class="file-icon ${isFolder ? 'folder' : file.category} text-2xl ${isFolder ? 'text-blue-500' : ''}">
                             <i class="${icon}"></i>
                         </div>
                         <div class="flex-1 min-w-0">
@@ -367,9 +489,9 @@ class MyDocsApp {
                 
                 <!-- Thumbnail/Preview Area -->
                 <div class="thumbnail-area aspect-square bg-gray-50 relative overflow-hidden">
-                    ${this.generateThumbnail(file)}
+                    ${isFolder ? this.generateFolderThumbnail() : this.generateThumbnail(file)}
                     <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                    <div class="absolute bottom-2 left-2 text-white text-xs bg-black/50 px-2 py-1 rounded">
+                    <div class="file-size-badge absolute bottom-2 left-2 text-white text-xs bg-black/50 px-2 py-1 rounded">
                         ${formattedSize}
                     </div>
                 </div>
@@ -379,8 +501,8 @@ class MyDocsApp {
                     <h3 class="font-medium text-gray-900 text-sm mb-1 truncate" title="${file.filename}">
                         ${file.filename}
                     </h3>
-                    <div class="text-xs text-gray-500 mb-3">
-                        <div>${formattedDate}</div>
+                    <div class="file-date text-xs text-gray-500 mb-3">
+                        ${formattedDate}
                     </div>
                     <div class="flex justify-center space-x-1">
                         <button class="text-gray-400 hover:text-yellow-600 p-1 text-xs" onclick="event.stopPropagation(); app.toggleFavorite('${file.id}')" title="Toggle Favorite">
@@ -649,6 +771,12 @@ class MyDocsApp {
     }
 
     previewFile(file) {
+        // Handle folders differently - navigate into them instead of previewing
+        if (file.type === 'folder') {
+            this.navigateToFolder(file);
+            return;
+        }
+
         this.currentPreviewFile = file;
         
         const modal = document.getElementById('preview-modal');
@@ -669,6 +797,13 @@ class MyDocsApp {
 
         modal.classList.remove('hidden');
         modal.querySelector('.bg-white').classList.add('modal-enter');
+    }
+
+    navigateToFolder(folder) {
+        this.showToast('info', `Navigating to folder: ${folder.filename}`);
+        // TODO: Implement folder navigation functionality
+        // For now, just show a message
+        console.log('Navigate to folder:', folder);
     }
 
     generatePreview(file, container) {
@@ -914,9 +1049,9 @@ class MyDocsApp {
                     <video class="w-full h-full object-cover" muted preload="metadata">
                         <source src="${fileUrl}#t=1" type="${file.mimetype}">
                     </video>
-                    <div class="absolute inset-0 flex items-center justify-center">
-                        <div class="bg-black/50 rounded-full p-3">
-                            <i class="fas fa-play text-white text-xl"></i>
+                    <div class="video-overlay absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 hover:opacity-100 transition-opacity duration-200 md:opacity-100">
+                        <div class="bg-black/60 rounded-full p-2 md:p-3">
+                            <i class="fas fa-play text-white text-sm md:text-xl"></i>
                         </div>
                     </div>
                 `;
@@ -966,6 +1101,15 @@ class MyDocsApp {
                     </div>
                 `;
         }
+    }
+
+    generateFolderThumbnail() {
+        return `
+            <div class="w-full h-full flex flex-col items-center justify-center bg-blue-50">
+                <i class="fas fa-folder text-6xl text-blue-500 mb-2"></i>
+                <span class="text-xs text-blue-600 font-medium">FOLDER</span>
+            </div>
+        `;
     }
 
     getDocumentThumbnail(file) {

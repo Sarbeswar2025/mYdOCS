@@ -9,14 +9,15 @@ const archiver = require('archiver');
 const app = express();
 const PORT = 3000;
 
+// File paths
+const UPLOADS_DIR = path.join(__dirname, '..', '..', 'uploads');
+const METADATA_FILE = path.join(__dirname, '..', 'files-metadata.json');
+
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static('frontend'));
-app.use('/uploads', express.static('uploads'));
-
-// Metadata storage file
-const METADATA_FILE = path.join(__dirname, '..', 'files-metadata.json');
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
+app.use('/uploads', express.static(UPLOADS_DIR));
 
 // Initialize metadata file if it doesn't exist
 if (!fs.existsSync(METADATA_FILE)) {
@@ -45,10 +46,15 @@ const writeMetadata = (metadata) => {
 // Configure multer for file upload
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, 'uploads/');
+        // Create uploads directory if it doesn't exist
+        if (!fs.existsSync(UPLOADS_DIR)) {
+            fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+        }
+        cb(null, UPLOADS_DIR);
     },
     filename: (req, file, cb) => {
         const uniqueId = uuidv4();
+        // For folder uploads, preserve the original extension
         const extension = path.extname(file.originalname);
         cb(null, `${uniqueId}${extension}`);
     }
@@ -58,6 +64,10 @@ const upload = multer({
     storage: storage,
     limits: {
         fileSize: 100 * 1024 * 1024 // 100MB limit
+    },
+    fileFilter: (req, file, cb) => {
+        // Accept all files for folder uploads
+        cb(null, true);
     }
 });
 
@@ -107,6 +117,8 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
         }
 
         const metadata = readMetadata();
+        const { folderPath = '' } = req.body; // Support folder path for nested uploads
+        
         const fileData = {
             id: uuidv4(),
             filename: req.file.originalname,
@@ -116,7 +128,9 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
             category: getFileCategory(req.file.mimetype, req.file.originalname),
             uploadDate: new Date().toISOString(),
             shareId: uuidv4(),
-            path: req.file.path
+            path: req.file.path,
+            folderPath: folderPath, // Store folder path
+            type: 'file'
         };
 
         metadata.push(fileData);
@@ -132,23 +146,183 @@ app.post('/api/upload', upload.single('file'), (req, res) => {
     }
 });
 
+// Upload folder
+app.post('/api/upload-folder', upload.array('files'), (req, res) => {
+    try {
+        if (!req.files || req.files.length === 0) {
+            return res.status(400).json({ error: 'No files uploaded' });
+        }
+
+        const metadata = readMetadata();
+        const uploadedFiles = [];
+        const folderStructure = new Set();
+
+        // Process each file and create folder structure
+        req.files.forEach(file => {
+            const relativePath = file.originalname;
+            const pathParts = relativePath.split('/');
+            const filename = pathParts.pop();
+            const folderPath = pathParts.join('/');
+
+            // Add folder structure to set
+            if (folderPath) {
+                let currentPath = '';
+                pathParts.forEach(part => {
+                    currentPath = currentPath ? `${currentPath}/${part}` : part;
+                    folderStructure.add(currentPath);
+                });
+            }
+
+            const fileData = {
+                id: uuidv4(),
+                filename: filename,
+                storedFilename: file.filename,
+                size: file.size,
+                mimetype: file.mimetype,
+                category: getFileCategory(file.mimetype, filename),
+                uploadDate: new Date().toISOString(),
+                shareId: uuidv4(),
+                path: file.path,
+                folderPath: folderPath,
+                type: 'file'
+            };
+
+            uploadedFiles.push(fileData);
+        });
+
+        // Create folder entries
+        folderStructure.forEach(folderPath => {
+            const pathParts = folderPath.split('/');
+            const folderName = pathParts[pathParts.length - 1];
+            const parentPath = pathParts.slice(0, -1).join('/');
+            
+            const folderData = {
+                id: uuidv4(),
+                filename: folderName,
+                type: 'folder',
+                folderPath: parentPath,
+                uploadDate: new Date().toISOString(),
+                shareId: uuidv4(),
+                size: 0 // Folders don't have size
+            };
+            
+            metadata.push(folderData);
+        });
+
+        // Add all files to metadata
+        metadata.push(...uploadedFiles);
+        writeMetadata(metadata);
+
+        res.json({
+            success: true,
+            filesCount: uploadedFiles.length,
+            foldersCount: folderStructure.size,
+            message: `Uploaded ${uploadedFiles.length} files in ${folderStructure.size} folders`
+        });
+    } catch (error) {
+        console.error('Folder upload error:', error);
+        res.status(500).json({ error: 'Folder upload failed' });
+    }
+});
+
+// Create folder
+app.post('/api/create-folder', (req, res) => {
+    try {
+        const { folderName, parentPath = '' } = req.body;
+        
+        if (!folderName || !folderName.trim()) {
+            return res.status(400).json({ error: 'Folder name is required' });
+        }
+
+        const metadata = readMetadata();
+        const fullPath = parentPath ? `${parentPath}/${folderName}` : folderName;
+        
+        // Check if folder already exists
+        const existingFolder = metadata.find(item => 
+            item.type === 'folder' && 
+            item.filename === folderName && 
+            item.folderPath === parentPath
+        );
+        
+        if (existingFolder) {
+            return res.status(400).json({ error: 'Folder already exists' });
+        }
+
+        const folderData = {
+            id: uuidv4(),
+            filename: folderName.trim(),
+            type: 'folder',
+            folderPath: parentPath,
+            uploadDate: new Date().toISOString(),
+            shareId: uuidv4(),
+            size: 0
+        };
+
+        metadata.push(folderData);
+        writeMetadata(metadata);
+
+        res.json({
+            success: true,
+            folder: folderData
+        });
+    } catch (error) {
+        console.error('Create folder error:', error);
+        res.status(500).json({ error: 'Failed to create folder' });
+    }
+});
+
 // Download file
 app.get('/api/download/:id', (req, res) => {
     try {
         const metadata = readMetadata();
-        const file = metadata.find(f => f.id === req.params.id);
+        const item = metadata.find(f => f.id === req.params.id);
         
-        if (!file) {
-            return res.status(404).json({ error: 'File not found' });
+        if (!item) {
+            return res.status(404).json({ error: 'Item not found' });
         }
 
-        const filePath = path.join(__dirname, '..', 'uploads', file.storedFilename);
+        // Handle folder download as ZIP
+        if (item.type === 'folder') {
+            const folderFiles = metadata.filter(f => 
+                f.type === 'file' && f.folderPath && f.folderPath.startsWith(item.folderPath + '/')
+            );
+
+            if (folderFiles.length === 0) {
+                return res.status(400).json({ error: 'Folder is empty' });
+            }
+
+            // Create ZIP archive
+            const archive = archiver('zip', {
+                zlib: { level: 9 } // Maximum compression
+            });
+
+            res.setHeader('Content-Type', 'application/zip');
+            res.setHeader('Content-Disposition', `attachment; filename="${item.filename}.zip"`);
+
+            archive.pipe(res);
+
+            // Add all files in the folder to the archive
+            folderFiles.forEach(file => {
+                const filePath = path.join(UPLOADS_DIR, file.storedFilename);
+                if (fs.existsSync(filePath)) {
+                    // Get relative path within the folder
+                    const relativePath = file.folderPath.replace(item.folderPath + '/', '') + '/' + file.filename;
+                    archive.file(filePath, { name: relativePath });
+                }
+            });
+
+            archive.finalize();
+            return;
+        }
+
+        // Handle regular file download
+        const filePath = path.join(UPLOADS_DIR, item.storedFilename);
         
         if (!fs.existsSync(filePath)) {
             return res.status(404).json({ error: 'File not found on disk' });
         }
 
-        res.download(filePath, file.filename);
+        res.download(filePath, item.filename);
     } catch (error) {
         console.error('Download error:', error);
         res.status(500).json({ error: 'Download failed' });
@@ -207,29 +381,64 @@ app.get('/api/file/:id', (req, res) => {
     }
 });
 
-// Delete file
+// Delete file or folder
 app.delete('/api/delete/:id', (req, res) => {
     try {
         const metadata = readMetadata();
-        const fileIndex = metadata.findIndex(f => f.id === req.params.id);
+        const item = metadata.find(f => f.id === req.params.id);
         
-        if (fileIndex === -1) {
-            return res.status(404).json({ error: 'File not found' });
+        if (!item) {
+            return res.status(404).json({ error: 'Item not found' });
         }
 
-        const file = metadata[fileIndex];
-        const filePath = path.join(__dirname, '..', 'uploads', file.storedFilename);
-        
-        // Delete file from disk
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
+        if (item.type === 'folder') {
+            // Delete folder and all its contents
+            const folderPath = item.folderPath ? `${item.folderPath}/${item.filename}` : item.filename;
+            
+            // Find all items in this folder and its subfolders
+            const itemsToDelete = metadata.filter(f => 
+                f.folderPath && f.folderPath.startsWith(folderPath)
+            );
+            
+            // Add the folder itself
+            itemsToDelete.push(item);
+            
+            // Delete physical files from disk
+            itemsToDelete.forEach(itemToDelete => {
+                if (itemToDelete.type === 'file' && itemToDelete.storedFilename) {
+                    const filePath = path.join(__dirname, '..', 'uploads', itemToDelete.storedFilename);
+                    if (fs.existsSync(filePath)) {
+                        fs.unlinkSync(filePath);
+                    }
+                }
+            });
+            
+            // Remove all items from metadata
+            const updatedMetadata = metadata.filter(f => 
+                !itemsToDelete.some(itemToDelete => itemToDelete.id === f.id)
+            );
+            
+            writeMetadata(updatedMetadata);
+            
+            res.json({ 
+                success: true, 
+                message: `Folder and ${itemsToDelete.length - 1} items deleted successfully` 
+            });
+        } else {
+            // Delete single file
+            if (item.storedFilename) {
+                const filePath = path.join(__dirname, '..', 'uploads', item.storedFilename);
+                if (fs.existsSync(filePath)) {
+                    fs.unlinkSync(filePath);
+                }
+            }
+
+            // Remove from metadata
+            const updatedMetadata = metadata.filter(f => f.id !== req.params.id);
+            writeMetadata(updatedMetadata);
+
+            res.json({ success: true, message: 'File deleted successfully' });
         }
-
-        // Remove from metadata
-        metadata.splice(fileIndex, 1);
-        writeMetadata(metadata);
-
-        res.json({ success: true, message: 'File deleted successfully' });
     } catch (error) {
         console.error('Delete error:', error);
         res.status(500).json({ error: 'Delete failed' });
